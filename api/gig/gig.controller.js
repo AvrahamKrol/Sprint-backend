@@ -1,5 +1,5 @@
 import { logger } from '../../services/logger.service.js'
-import { gigService } from './car.service.js'
+import { gigService } from './gig.service.js'
 
 export async function getGigs(req, res) {
   try {
