@@ -93,10 +93,10 @@ async function add(user) {
     const userToAdd = {
       username: user.username,
       password: user.password,
-      fullname: user.fullname,
+      fullName: user.fullName,
       imgUrl: user.imgUrl,
       isAdmin: user.isAdmin,
-      score: 100,
+      score: 10000,
     }
     const collection = await dbService.getCollection('user')
     await collection.insertOne(userToAdd)

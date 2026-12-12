@@ -17,23 +17,27 @@ async function login(username, password) {
   logger.debug(`auth.service - login with username: ${username}`)
 
   const user = await userService.getByUsername(username)
+  
   if (!user) return Promise.reject('Invalid username or password')
+    
+    //console.log('L_U',user)
 
-  const match = await bcrypt.compare(password, user.password)
-  if (!match) return Promise.reject('Invalid username or password')
-
+    const match = await bcrypt.compare(password, user.password)
+    if (!match) return Promise.reject('Invalid username or password')
+      
+     //console.log('L_U_M',user) 
   delete user.password
   user._id = user._id.toString()
   return user
 }
 
-async function signup({ username, password, fullname, imgUrl, isAdmin }) {
+async function signup({ username, password, fullName, imgUrl, isAdmin }) {
   const saltRounds = 10
 
   logger.debug(
-    `auth.service - signup with username: ${username}, fullname: ${fullname}`,
+    `auth.service - signup with username: ${username}, fullname: ${fullName}`,
   )
-  if (!username || !password || !fullname)
+  if (!username || !password || !fullName)
     return Promise.reject('Missing required signup information')
 
   const userExist = await userService.getByUsername(username)
@@ -43,7 +47,7 @@ async function signup({ username, password, fullname, imgUrl, isAdmin }) {
   return userService.add({
     username,
     password: hash,
-    fullname,
+    fullName,
     imgUrl,
     isAdmin,
   })
@@ -52,7 +56,7 @@ async function signup({ username, password, fullname, imgUrl, isAdmin }) {
 function getLoginToken(user) {
   const userInfo = {
     _id: user._id,
-    fullname: user.fullname,
+    fullName: user.fullName,
     score: user.score,
     isAdmin: user.isAdmin,
   }
