@@ -1,15 +1,18 @@
 import { logger } from '../../services/logger.service.js'
 import { gigService } from './gig.service.js'
 
+import { getRandomInt, makeLorem } from '../../services/util.service.js'
+
 export async function getGigs(req, res) {
   try {
     const filterBy = {
       txt: req.query.txt || '',
-      minSpeed: +req.query.minSpeed || 0,
+      tag: req.query.tag || '',
       sortField: req.query.sortField || '',
-      sortDir: req.query.sortDir || 1,
-      pageIdx: req.query.pageIdx,
+      sortDir: +req.query.sortDir || 1,
+      pageIdx: req.query.pageIdx !== undefined ? +req.query.pageIdx : undefined,
     }
+
     const gigs = await gigService.query(filterBy)
     res.json(gigs)
   } catch (err) {
@@ -31,13 +34,32 @@ export async function getGigById(req, res) {
 
 export async function addGig(req, res) {
   const { loggedinUser, body } = req
-  const gig = {
-    vendor: body.vendor,
-    speed: body.speed,
+
+  const gigToSave = {
+    title: body.title,
+    description: body.description,
+    price: body.price,
+    about: body.about || makeLorem(200),
+    owner: {
+      _id: loggedinUser._id,
+      fullName: loggedinUser.fullName,
+      imgUrl: loggedinUser.imgUrl || '',
+      level: 'Top Rated',
+      rate: getRandomInt(3, 5),
+    },
+    likedByUsers: [],
+    imgUrls: [
+      body.imgUrl ||
+        'https://res.cloudinary.com/z6rg2bwn/image/upload/v1795425035/36f2c80749eb69bc80aca7bb9c76b41f8dc589cc.webp',
+      'https://res.cloudinary.com/z6rg2bwn/image/upload/v1795244092/d387c66efa952c73c90213927c3383aeaf0f73a9.webp',
+      'https://res.cloudinary.com/z6rg2bwn/image/upload/v1795239833/Dashboard100.webp',
+    ],
+    tags: body.tags || [],
+    packages: _createPackages(body.price, body.description),
   }
+
   try {
-    gig.owner = loggedinUser
-    const addedGig = await gigService.add(gig)
+    const addedGig = await gigService.add(gigToSave)
     res.json(addedGig)
   } catch (err) {
     logger.error('Failed to add gig', err)
@@ -49,7 +71,7 @@ export async function updateGig(req, res) {
   const { loggedinUser, body: gig } = req
   const { _id: userId, isAdmin } = loggedinUser
 
-  if (!isAdmin && gig.owner._id !== userId) {
+  if (!isAdmin && gig.owner?._id !== userId) {
     res.status(403).send('Not your gig...')
     return
   }
@@ -84,6 +106,7 @@ export async function addGigMsg(req, res) {
       txt: req.body.txt,
       by: loggedinUser,
     }
+
     const savedMsg = await gigService.addGigMsg(gigId, msg)
     res.json(savedMsg)
   } catch (err) {
@@ -102,4 +125,33 @@ export async function removeGigMsg(req, res) {
     logger.error('Failed to remove gig msg', err)
     res.status(400).send({ err: 'Failed to remove gig msg' })
   }
+}
+
+function _createPackages(price, description) {
+  return [
+    {
+      type: 'basic',
+      title: 'Basic',
+      price,
+      deliveryTime: getRandomInt(1, 3),
+      revisions: getRandomInt(1, 2),
+      description,
+    },
+    {
+      type: 'standard',
+      title: 'Standard',
+      price: getRandomInt(price + 20, price + 50),
+      deliveryTime: getRandomInt(3, 5),
+      revisions: getRandomInt(2, 4),
+      description,
+    },
+    {
+      type: 'premium',
+      title: 'Premium',
+      price: getRandomInt(price + 50, price + 100),
+      deliveryTime: getRandomInt(6, 8),
+      revisions: getRandomInt(5, 7),
+      description,
+    },
+  ]
 }

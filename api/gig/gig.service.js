@@ -17,20 +17,19 @@ export const gigService = {
   removeGigMsg,
 }
 
-async function query(filterBy = { txt: '' }) {
+async function query(filterBy = {}) {
   try {
     const criteria = _buildCriteria(filterBy)
     const sort = _buildSort(filterBy)
 
     const collection = await dbService.getCollection('gig')
-    var gigCursor = await collection.find(criteria, { sort })
+    const gigCursor = collection.find(criteria).sort(sort)
 
     if (filterBy.pageIdx !== undefined) {
       gigCursor.skip(filterBy.pageIdx * PAGE_SIZE).limit(PAGE_SIZE)
     }
 
-    const gigs = gigCursor.toArray()
-    return gigs
+    return await gigCursor.toArray()
   } catch (err) {
     logger.error('cannot find gigs', err)
     throw err
@@ -43,6 +42,8 @@ async function getById(gigId) {
 
     const collection = await dbService.getCollection('gig')
     const gig = await collection.findOne(criteria)
+
+    if (!gig) return null
 
     gig.createdAt = gig._id.getTimestamp()
     return gig
@@ -60,12 +61,14 @@ async function remove(gigId) {
     const criteria = {
       _id: ObjectId.createFromHexString(gigId),
     }
+
     if (!isAdmin) criteria['owner._id'] = ownerId
 
     const collection = await dbService.getCollection('gig')
     const res = await collection.deleteOne(criteria)
 
-    if (res.deletedCount === 0) throw 'Not your gig'
+    if (res.deletedCount === 0) throw new Error('Not your gig')
+
     return gigId
   } catch (err) {
     logger.error(`cannot remove gig ${gigId}`, err)
@@ -76,9 +79,9 @@ async function remove(gigId) {
 async function add(gig) {
   try {
     const collection = await dbService.getCollection('gig')
-    await collection.insertOne(gig)
+    const result = await collection.insertOne(gig)
 
-    return gig
+    return { ...gig, _id: result.insertedId }
   } catch (err) {
     logger.error('cannot insert gig', err)
     throw err
@@ -86,15 +89,31 @@ async function add(gig) {
 }
 
 async function update(gig) {
-  const gigToSave = { vendor: gig.vendor, speed: gig.speed }
-
   try {
-    const criteria = { _id: ObjectId.createFromHexString(gig._id) }
+    const gigToSave = {
+      title: gig.title,
+      description: gig.description,
+      about: gig.about,
+      price: gig.price,
+      imgUrls: gig.imgUrls,
+      tags: gig.tags,
+      packages: gig.packages,
+    }
+
+    const criteria = {
+      _id: ObjectId.createFromHexString(gig._id),
+    }
 
     const collection = await dbService.getCollection('gig')
-    await collection.updateOne(criteria, { $set: gigToSave })
+    const result = await collection.updateOne(criteria, {
+      $set: gigToSave,
+    })
 
-    return gig
+    if (result.matchedCount === 0) {
+      throw new Error('Gig not found')
+    }
+
+    return { ...gig, ...gigToSave }
   } catch (err) {
     logger.error(`cannot update gig ${gig._id}`, err)
     throw err
@@ -131,9 +150,17 @@ async function removeGigMsg(gigId, msgId) {
 }
 
 function _buildCriteria(filterBy) {
-  const criteria = {
-    vendor: { $regex: filterBy.txt, $options: 'i' },
-    speed: { $gte: filterBy.minSpeed },
+  const criteria = {}
+
+  if (filterBy.txt) {
+    criteria.$or = [
+      { title: { $regex: filterBy.txt, $options: 'i' } },
+      { description: { $regex: filterBy.txt, $options: 'i' } },
+    ]
+  }
+
+  if (filterBy.tag) {
+    criteria.tags = { $in: [filterBy.tag] }
   }
 
   return criteria
@@ -141,5 +168,6 @@ function _buildCriteria(filterBy) {
 
 function _buildSort(filterBy) {
   if (!filterBy.sortField) return {}
+
   return { [filterBy.sortField]: filterBy.sortDir }
 }
