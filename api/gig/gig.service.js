@@ -172,6 +172,12 @@ function _buildCriteria(filterBy) {
     criteria.tags = { $in: [filterBy.tag] }
   }
 
+  if (filterBy.loggedinUserId) {
+    criteria['owner._id'] = {
+      $ne: filterBy.loggedinUserId,
+    }
+  }
+
   return criteria
 }
 

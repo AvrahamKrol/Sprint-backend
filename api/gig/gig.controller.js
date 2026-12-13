@@ -8,6 +8,7 @@ export async function getGigs(req, res) {
     const filterBy = {
       txt: req.query.txt || '',
       tag: req.query.tag || '',
+      loggedinUserId: req.loggedinUser?._id,
       sortField: req.query.sortField || '',
       sortDir: +req.query.sortDir || 1,
       pageIdx: req.query.pageIdx !== undefined ? +req.query.pageIdx : undefined,

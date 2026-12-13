@@ -1,5 +1,6 @@
 import { logger } from '../../services/logger.service.js'
 import { orderService } from './order.service.js'
+import { gigService } from '../gig/gig.service.js'
 
 export async function getOrders(req, res) {
   try {
@@ -25,12 +26,23 @@ export async function getOrderById(req, res) {
 
 export async function addOrder(req, res) {
   try {
+    const gigId = req.body.gig?._id
+    const gig = await gigService.getById(gigId)
+
+    if (!gig) {
+      return res.status(404).send({ err: 'Gig not found' })
+    }
+
+    if (gig.owner._id === req.loggedinUser._id) {
+      return res.status(403).send({
+        err: 'You cannot buy your own gig',
+      })
+    }
+
     const order = {
       ...req.body,
-
       buyer: {
         id: req.loggedinUser._id,
-
         fullName: req.loggedinUser.fullName,
       },
     }
@@ -40,7 +52,6 @@ export async function addOrder(req, res) {
     res.status(201).json(addedOrder)
   } catch (err) {
     logger.error('Failed to add order', err)
-
     res.status(400).send({ err: 'Failed to add order' })
   }
 }
