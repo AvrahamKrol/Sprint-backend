@@ -57,7 +57,7 @@ function getLoginToken(user) {
   const userInfo = {
     _id: user._id,
     fullName: user.fullName,
-    score: user.score,
+    username: user.username,
     isAdmin: user.isAdmin,
   }
   return cryptr.encrypt(JSON.stringify(userInfo))

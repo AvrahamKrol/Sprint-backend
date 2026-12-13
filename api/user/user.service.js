@@ -76,7 +76,7 @@ async function update(user) {
     const userToSave = {
       _id: ObjectId.createFromHexString(user._id),
       fullName: user.fullName,
-      score: user.score,
+      username: user.username,
     }
 
     const collection = await dbService.getCollection('user')
@@ -97,7 +97,6 @@ async function add(user) {
       fullName: user.fullName,
       imgUrl: user.imgUrl,
       isAdmin: user.isAdmin,
-      score: 10000,
     }
 
     const collection = await dbService.getCollection('user')
@@ -117,10 +116,6 @@ function _buildCriteria(filterBy) {
     const txtCriteria = { $regex: filterBy.txt, $options: 'i' }
 
     criteria.$or = [{ username: txtCriteria }, { fullName: txtCriteria }]
-  }
-
-  if (filterBy.minBalance) {
-    criteria.score = { $gte: filterBy.minBalance }
   }
 
   return criteria

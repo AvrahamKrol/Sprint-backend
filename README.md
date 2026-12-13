@@ -84,7 +84,6 @@ middlewares/
   username: String,
   password: String,
   fullname: String,
-  score: Number,
   isAdmin: Boolean
 }
 ```
@@ -242,7 +241,6 @@ middlewares/
   username: String,
   password: String,
   fullname: String,
-  score: Number,
   isAdmin: Boolean
 }
 ```
