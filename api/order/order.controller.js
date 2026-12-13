@@ -1,0 +1,62 @@
+import { logger } from '../../services/logger.service.js'
+import { orderService } from './order.service.js'
+
+export async function getOrders(req, res) {
+  try {
+    const orders = await orderService.query(req.loggedinUser)
+    res.json(orders)
+  } catch (err) {
+    logger.error('Failed to get orders', err)
+    res.status(400).send({ err: 'Failed to get orders' })
+  }
+}
+
+export async function getOrderById(req, res) {
+  try {
+    const order = await orderService.getById(req.params.id)
+    if (!order) return res.status(404).send({ err: 'Order not found' })
+
+    res.json(order)
+  } catch (err) {
+    logger.error('Failed to get order', err)
+    res.status(400).send({ err: 'Failed to get order' })
+  }
+}
+
+export async function addOrder(req, res) {
+  try {
+    const order = {
+      ...req.body,
+
+      buyer: {
+        id: req.loggedinUser._id,
+
+        fullName: req.loggedinUser.fullName,
+      },
+    }
+
+    const addedOrder = await orderService.add(order)
+
+    res.status(201).json(addedOrder)
+  } catch (err) {
+    logger.error('Failed to add order', err)
+
+    res.status(400).send({ err: 'Failed to add order' })
+  }
+}
+
+export async function updateOrder(req, res) {
+  try {
+    const order = {
+      _id: req.params.id,
+      status: req.body.status,
+    }
+
+    const updatedOrder = await orderService.update(order, req.loggedinUser)
+
+    res.json(updatedOrder)
+  } catch (err) {
+    logger.error('Failed to update order', err)
+    res.status(400).send({ err: 'Failed to update order' })
+  }
+}

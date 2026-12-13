@@ -38,14 +38,14 @@ async function query(filterBy = {}) {
 
 async function getById(gigId) {
   try {
-    const criteria = { _id: ObjectId.createFromHexString(gigId) }
-
     const collection = await dbService.getCollection('gig')
+
+    const criteria = _buildIdCriteria(gigId)
+
     const gig = await collection.findOne(criteria)
 
     if (!gig) return null
 
-    gig.createdAt = gig._id.getTimestamp()
     return gig
   } catch (err) {
     logger.error(`while finding gig ${gigId}`, err)
@@ -58,9 +58,7 @@ async function remove(gigId) {
   const { _id: ownerId, isAdmin } = loggedinUser
 
   try {
-    const criteria = {
-      _id: ObjectId.createFromHexString(gigId),
-    }
+    const criteria = _buildIdCriteria(gigId)
 
     if (!isAdmin) criteria['owner._id'] = ownerId
 
@@ -100,9 +98,7 @@ async function update(gig) {
       packages: gig.packages,
     }
 
-    const criteria = {
-      _id: ObjectId.createFromHexString(gig._id),
-    }
+    const criteria = _buildIdCriteria(gigId)
 
     const collection = await dbService.getCollection('gig')
     const result = await collection.updateOne(criteria, {
@@ -122,7 +118,7 @@ async function update(gig) {
 
 async function addGigMsg(gigId, msg) {
   try {
-    const criteria = { _id: ObjectId.createFromHexString(gigId) }
+    const criteria = _buildIdCriteria(gigId)
     msg.id = makeId()
 
     const collection = await dbService.getCollection('gig')
@@ -137,7 +133,7 @@ async function addGigMsg(gigId, msg) {
 
 async function removeGigMsg(gigId, msgId) {
   try {
-    const criteria = { _id: ObjectId.createFromHexString(gigId) }
+    const criteria = _buildIdCriteria(gigId)
 
     const collection = await dbService.getCollection('gig')
     await collection.updateOne(criteria, { $pull: { msgs: { id: msgId } } })
@@ -153,10 +149,23 @@ function _buildCriteria(filterBy) {
   const criteria = {}
 
   if (filterBy.txt) {
-    criteria.$or = [
-      { title: { $regex: filterBy.txt, $options: 'i' } },
-      { description: { $regex: filterBy.txt, $options: 'i' } },
-    ]
+    const words = filterBy.txt.trim().toLowerCase().split(/\s+/)
+
+    criteria.$and = words.map((word) => {
+      const regex = {
+        $regex: _escapeRegex(word),
+        $options: 'i',
+      }
+
+      return {
+        $or: [
+          { title: regex },
+          { 'owner.fullName': regex },
+          { description: regex },
+          { tags: regex },
+        ],
+      }
+    })
   }
 
   if (filterBy.tag) {
@@ -166,8 +175,21 @@ function _buildCriteria(filterBy) {
   return criteria
 }
 
+function _buildIdCriteria(id) {
+  const _id =
+    ObjectId.isValid(id) && id.length === 24
+      ? ObjectId.createFromHexString(id)
+      : id
+
+  return { _id }
+}
+
 function _buildSort(filterBy) {
   if (!filterBy.sortField) return {}
 
   return { [filterBy.sortField]: filterBy.sortDir }
+}
+
+function _escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
