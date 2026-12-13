@@ -38,13 +38,11 @@ async function update(user) {
 async function login(userCred) {
   const user = await httpService.post('auth/login', userCred)
   if (user) {
-    // socketService.login(user._id)
     return saveLocalUser(user)
   }
 }
 async function signup(userCred) {
   const user = await httpService.post('auth/signup', userCred)
-  // socketService.login(user._id)
   return saveLocalUser(user)
 }
 async function logout() {

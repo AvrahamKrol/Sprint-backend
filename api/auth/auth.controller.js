@@ -18,7 +18,7 @@ export async function login(req, res) {
     res.json(user)
   } catch (err) {
     logger.error('Failed to Login ' + err)
-    res.status(401).send({ err: 'Failed to Login' })
+    res.status(401).send({ err: 'Invalid username or password' })
   }
 }
 
@@ -26,8 +26,6 @@ export async function signup(req, res) {
   try {
     const credentials = req.body
     credentials.isAdmin = true
-    //Never log passwords
-    //logger.debug(credentials)
 
     const account = await authService.signup(credentials)
     logger.debug(`auth.route - new account created: ` + JSON.stringify(account))
@@ -46,8 +44,15 @@ export async function signup(req, res) {
     })
     res.json(user)
   } catch (err) {
-    logger.error('Failed to signup ' + err)
-    res.status(400).send({ err: 'Failed to signup' })
+    logger.error('Failed to signup: ' + err)
+
+    if (err.code === 11000) {
+      return res.status(409).send({ err: 'Username already taken' })
+    }
+
+    res.status(400).send({
+      err: typeof err === 'string' ? err : 'Failed to signup',
+    })
   }
 }
 
