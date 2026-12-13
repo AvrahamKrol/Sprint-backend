@@ -74,10 +74,11 @@ async function remove(gigId) {
 }
 
 async function add(gig) {
+  console.log('A_G',gig)
   try {
     const collection = await dbService.getCollection('gig')
-    await collection.insertOne(gig)
-
+    const addedGig = await collection.insertOne(gig)
+    
     return gig
   } catch (err) {
     logger.error('cannot insert gig', err)
@@ -131,15 +132,26 @@ async function removeGigMsg(gigId, msgId) {
 }
 
 function _buildCriteria(filterBy) {
-  const criteria = {
-    description: { $regex: filterBy.txt, $options: 'i' },
-    tags: { $in: [filterBy.tag] }
+  const criteria = {}
+
+  if (filterBy.txt) {
+    criteria.description = {
+      $regex: filterBy.txt,
+      $options: 'i',
+    }
+  }
+
+  if (filterBy.tag) {
+    criteria.tags = { $in: [filterBy.tag] }
   }
 
   return criteria
 }
 
+  
 function _buildSort(filterBy) {
   if (!filterBy.sortField) return {}
   return { [filterBy.sortField]: filterBy.sortDir }
 }
+
+
