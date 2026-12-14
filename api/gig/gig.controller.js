@@ -17,6 +17,7 @@ export async function getGigs(req, res) {
     const gigs = await gigService.query(filterBy)
     res.json(gigs)
   } catch (err) {
+    console.error(err)
     logger.error('Failed to get gigs', err)
     res.status(400).send({ err: 'Failed to get gigs' })
   }
