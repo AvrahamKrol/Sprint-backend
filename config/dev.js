@@ -1,4 +1,4 @@
 export default {
-  dbURL: process.env.MONGO_URL || 'mongodb://127.0.0.1:27017',
-  dbName: process.env.DB_NAME || 'gigerr_db',
+  dbURL:  'mongodb+srv://danielc3165_db_user:BxfQKQjFBXbfBQCK@cluster0.wkofext.mongodb.net/',
+  dbName:  'gigerr_db',
 }

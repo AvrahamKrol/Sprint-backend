@@ -68,7 +68,8 @@ async function remove(gigId) {
     if (res.deletedCount === 0) throw new Error('Not your gig')
 
     return gigId
-  } catch (err) {
+  } 
+    catch (err) {
     logger.error(`cannot remove gig ${gigId}`, err)
     throw err
   }
@@ -191,9 +192,12 @@ function _buildIdCriteria(id) {
 }
 
 function _buildSort(filterBy) {
-  if (!filterBy.sortField) return {}
+  if (!filterBy.sortBy) return {}
 
-  return { [filterBy.sortField]: filterBy.sortDir }
+  if (filterBy.sortBy === 'low-to-high') return { ['price']: 1 }
+  if (filterBy.sortBy === 'high-to-low') return { ['price']: -1 }
+  else return { ['owner.rate']: -1 }
+  
 }
 
 function _escapeRegex(value) {

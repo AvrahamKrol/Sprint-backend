@@ -4,19 +4,22 @@ import { gigService } from './gig.service.js'
 import { getRandomInt, makeLorem } from '../../services/util.service.js'
 
 export async function getGigs(req, res) {
+
+  console.log('F',req.query)
+
   try {
     const filterBy = {
       txt: req.query.txt || '',
       tag: req.query.tag || '',
-      loggedinUserId: req.loggedinUser?._id,
-      sortField: req.query.sortField || '',
-      sortDir: +req.query.sortDir || 1,
-      pageIdx: req.query.pageIdx !== undefined ? +req.query.pageIdx : undefined,
+      budget: req.query.budget,
+      deliveryTime: req.query.deliveryTime,
+      sortBy: req.query.sortBy || '',
     }
 
     const gigs = await gigService.query(filterBy)
     res.json(gigs)
   } catch (err) {
+
     logger.error('Failed to get gigs', err)
     res.status(400).send({ err: 'Failed to get gigs' })
   }
