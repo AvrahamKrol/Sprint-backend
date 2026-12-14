@@ -75,19 +75,15 @@ async function update(order) {
           : order._id,
     }
 
-    const orderToSave = {
-      status: order.status,
-    }
-
     const result = await collection.updateOne(criteria, {
-      $set: orderToSave,
+      $set: { status: order.status },
     })
 
     if (!result.matchedCount) {
       throw new Error('Order not found')
     }
 
-    return { ...order, ...orderToSave }
+    return await collection.findOne(criteria)
   } catch (err) {
     logger.error(`cannot update order ${order._id}`, err)
     throw err

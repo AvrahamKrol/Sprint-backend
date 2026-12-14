@@ -41,6 +41,10 @@ export async function addOrder(req, res) {
 
     const order = {
       ...req.body,
+      seller: {
+        id: gig.owner._id,
+        fullName: gig.owner.fullName,
+      },
       buyer: {
         id: req.loggedinUser._id,
         fullName: req.loggedinUser.fullName,
