@@ -33,6 +33,10 @@ const corsOptions = {
 
 app.use(cors(corsOptions))
 
+app.get('/', (req, res) => {
+  res.redirect('https://sprint-frontend-cc5x.onrender.com')
+})
+
 if (process.env.NODE_ENV === 'production') {
   app.use(express.static(path.resolve('public')))
 }
