@@ -173,10 +173,17 @@ function _buildCriteria(filterBy) {
     criteria.tags = { $in: [filterBy.tag] }
   }
 
-  if (filterBy.loggedinUserId) {
-    criteria['owner._id'] = {
-      $ne: filterBy.loggedinUserId,
-    }
+  if (filterBy.budget) {
+    if(filterBy.budget==='under-50') criteria['price'] = {$lte:50} 
+    if(filterBy.budget==='under-100') criteria['price'] = {$gt:50,$lte:100} 
+    if(filterBy.budget==='over-100') criteria['price'] = {$gt:100}
+  }
+
+   if (filterBy.deliveryTime) {
+    if(filterBy.deliveryTime==='express') criteria['packages.0.deliveryTime'] = {$lte:1} 
+    if(filterBy.deliveryTime==='3-days') criteria['packages.0.deliveryTime'] = {$gt:1,$lte:3} 
+    if(filterBy.deliveryTime==='7-days') criteria['packages.0.deliveryTime'] = {$gt:3,$lte:7}
+    if(filterBy.deliveryTime==='over-7-days') criteria['packages.0.deliveryTime'] = {$gt:7}
   }
 
   return criteria
@@ -197,7 +204,6 @@ function _buildSort(filterBy) {
   if (filterBy.sortBy === 'low-to-high') return { ['price']: 1 }
   if (filterBy.sortBy === 'high-to-low') return { ['price']: -1 }
   else return { ['owner.rate']: -1 }
-  
 }
 
 function _escapeRegex(value) {
