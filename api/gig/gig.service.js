@@ -68,8 +68,7 @@ async function remove(gigId) {
     if (res.deletedCount === 0) throw new Error('Not your gig')
 
     return gigId
-  } 
-    catch (err) {
+  } catch (err) {
     logger.error(`cannot remove gig ${gigId}`, err)
     throw err
   }
@@ -174,16 +173,53 @@ function _buildCriteria(filterBy) {
   }
 
   if (filterBy.budget) {
-    if(filterBy.budget==='under-50') criteria['price'] = {$lte:50} 
-    if(filterBy.budget==='under-100') criteria['price'] = {$gt:50,$lte:100} 
-    if(filterBy.budget==='over-100') criteria['price'] = {$gt:100}
+    if (filterBy.budget === 'under-50') criteria['price'] = { $lte: 50 }
+    if (filterBy.budget === 'under-100')
+      criteria['price'] = { $gt: 50, $lte: 100 }
+    if (filterBy.budget === 'over-100') criteria['price'] = { $gt: 100 }
   }
 
-   if (filterBy.deliveryTime) {
-    if(filterBy.deliveryTime==='express') criteria['packages.0.deliveryTime'] = {$lte:1} 
-    if(filterBy.deliveryTime==='3-days') criteria['packages.0.deliveryTime'] = {$gt:1,$lte:3} 
-    if(filterBy.deliveryTime==='7-days') criteria['packages.0.deliveryTime'] = {$gt:3,$lte:7}
-    if(filterBy.deliveryTime==='over-7-days') criteria['packages.0.deliveryTime'] = {$gt:7}
+  if (filterBy.deliveryTime) {
+    if (filterBy.deliveryTime === 'express')
+      criteria['packages.0.deliveryTime'] = { $lte: 1 }
+    if (filterBy.deliveryTime === '3-days')
+      criteria['packages.0.deliveryTime'] = { $gt: 1, $lte: 3 }
+    if (filterBy.deliveryTime === '7-days')
+      criteria['packages.0.deliveryTime'] = { $gt: 3, $lte: 7 }
+    if (filterBy.deliveryTime === 'over-7-days')
+      criteria['packages.0.deliveryTime'] = { $gt: 7 }
+  }
+
+  if (filterBy.isOwner && filterBy.loggedinUserId) {
+    criteria['owner._id'] = filterBy.loggedinUserId
+  }
+
+  if (filterBy.budget && filterBy.budget !== 'all') {
+    if (filterBy.budget === 'under-50') {
+      criteria.price = { $lt: 50 }
+    } else if (filterBy.budget === 'under-100') {
+      criteria.price = { $gte: 50, $lt: 100 }
+    } else if (filterBy.budget === 'over-100') {
+      criteria.price = { $gte: 100 }
+    }
+  }
+
+  if (filterBy.deliveryTime && filterBy.deliveryTime !== 'all') {
+    let maxDays
+
+    if (filterBy.deliveryTime === 'express') maxDays = 1
+    else if (filterBy.deliveryTime === '3-days') maxDays = 3
+    else if (filterBy.deliveryTime === '7-days') maxDays = 7
+
+    if (maxDays) {
+      criteria.packages = {
+        $elemMatch: { deliveryTime: { $lte: maxDays } },
+      }
+    } else if (filterBy.deliveryTime === 'over-7-days') {
+      criteria.packages = {
+        $elemMatch: { deliveryTime: { $gt: 7 } },
+      }
+    }
   }
 
   return criteria
@@ -199,7 +235,19 @@ function _buildIdCriteria(id) {
 }
 
 function _buildSort(filterBy) {
-  if (!filterBy.sortBy) return {}
+  if (filterBy.sortBy === 'new') {
+    return { 'owner.rate': -1 }
+  }
+
+  if (filterBy.sortBy === 'high-to-low') {
+    return { price: -1 }
+  }
+
+  if (filterBy.sortBy === 'low-to-high') {
+    return { price: 1 }
+  }
+
+  if (!filterBy.sortField) return {}
 
   if (filterBy.sortBy === 'low-to-high') return { ['price']: 1 }
   if (filterBy.sortBy === 'high-to-low') return { ['price']: -1 }

@@ -4,8 +4,7 @@ import { gigService } from './gig.service.js'
 import { getRandomInt, makeLorem } from '../../services/util.service.js'
 
 export async function getGigs(req, res) {
-
-  console.log('F',req.query)
+  console.log('F', req.query)
 
   try {
     const filterBy = {
