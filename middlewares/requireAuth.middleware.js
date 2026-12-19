@@ -14,6 +14,12 @@ export function requireAuth(req, res, next) {
   next()
 }
 
+export function optionalAuth(req, res, next) {
+  const { loggedinUser } = asyncLocalStorage.getStore() || {}
+  req.loggedinUser = loggedinUser || null
+  next()
+}
+
 export function requireAdmin(req, res, next) {
   const { loggedinUser } = asyncLocalStorage.getStore()
 

@@ -1,6 +1,9 @@
 import express from 'express'
 
-import { requireAuth } from '../../middlewares/requireAuth.middleware.js'
+import {
+  requireAuth,
+  optionalAuth,
+} from '../../middlewares/requireAuth.middleware.js'
 import { log } from '../../middlewares/logger.middleware.js'
 
 import {
@@ -18,7 +21,8 @@ const router = express.Router()
 // We can add a middleware for the entire router:
 // router.use(requireAuth)
 
-router.get('/', log, getGigs)
+// router.get('/', log, getGigs)
+router.get('/', log, optionalAuth, getGigs)
 router.get('/:id', log, getGigById)
 router.post('/', log, requireAuth, addGig)
 router.put('/:id', requireAuth, updateGig)

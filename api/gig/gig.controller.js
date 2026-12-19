@@ -4,12 +4,12 @@ import { gigService } from './gig.service.js'
 import { getRandomInt, makeLorem } from '../../services/util.service.js'
 
 export async function getGigs(req, res) {
-  console.log('F', req.query)
-
   try {
     const filterBy = {
       txt: req.query.txt || '',
       tag: req.query.tag || '',
+      loggedinUserId: req.loggedinUser?._id,
+      isOwner: req.query.isOwner === 'true',
       budget: req.query.budget,
       deliveryTime: req.query.deliveryTime,
       sortBy: req.query.sortBy || '',
@@ -58,6 +58,7 @@ export async function addGig(req, res) {
       'https://res.cloudinary.com/z6rg2bwn/image/upload/v1795239833/Dashboard100.webp',
     ],
     tags: body.tags || [],
+    status: 'active',
     packages: _createPackages(body.price, body.description),
   }
 
