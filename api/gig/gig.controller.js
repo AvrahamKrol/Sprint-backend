@@ -15,6 +15,8 @@ export async function getGigs(req, res) {
       sortBy: req.query.sortBy || '',
     }
 
+    // console.log('USER IMAGE:', loggedinUser.imgUrl)
+    // console.log('LOGGED IN USER:', loggedinUser)
     const gigs = await gigService.query(filterBy)
     res.json(gigs)
   } catch (err) {
@@ -36,8 +38,9 @@ export async function getGigById(req, res) {
 }
 
 export async function addGig(req, res) {
+  console.log('ADD GIG FUNCTION CALLED')
   const { loggedinUser, body } = req
-
+  console.log('OWNER IMAGE:', loggedinUser.imgUrl)
   const gigToSave = {
     title: body.title,
     description: body.description,
@@ -58,7 +61,7 @@ export async function addGig(req, res) {
       'https://res.cloudinary.com/z6rg2bwn/image/upload/v1795239833/Dashboard100.webp',
     ],
     tags: body.tags || [],
-    status:body.status,
+    status: body.status,
     packages: _createPackages(body.price, body.description),
   }
 

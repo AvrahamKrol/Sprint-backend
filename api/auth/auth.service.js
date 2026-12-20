@@ -58,6 +58,7 @@ function getLoginToken(user) {
     _id: user._id,
     fullName: user.fullName,
     username: user.username,
+    imgUrl: user.imgUrl,
     isAdmin: user.isAdmin,
   }
   return cryptr.encrypt(JSON.stringify(userInfo))
