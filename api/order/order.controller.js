@@ -44,6 +44,7 @@ export async function addOrder(req, res) {
       seller: {
         id: gig.owner._id,
         fullName: gig.owner.fullName,
+        imgUrl: gig.owner.imgUrl,
       },
       buyer: {
         id: req.loggedinUser._id,
