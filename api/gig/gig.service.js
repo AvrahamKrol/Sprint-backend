@@ -96,9 +96,10 @@ async function update(gig) {
       imgUrls: gig.imgUrls,
       tags: gig.tags,
       packages: gig.packages,
+      status: gig.status,
     }
 
-    const criteria = _buildIdCriteria(gigId)
+    const criteria = _buildIdCriteria(gig._id)
 
     const collection = await dbService.getCollection('gig')
     const result = await collection.updateOne(criteria, {

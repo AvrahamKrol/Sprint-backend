@@ -58,7 +58,7 @@ export async function addGig(req, res) {
       'https://res.cloudinary.com/z6rg2bwn/image/upload/v1795239833/Dashboard100.webp',
     ],
     tags: body.tags || [],
-    status: 'active',
+    status:body.status,
     packages: _createPackages(body.price, body.description),
   }
 
