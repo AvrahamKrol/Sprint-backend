@@ -49,6 +49,7 @@ export async function addOrder(req, res) {
       buyer: {
         id: req.loggedinUser._id,
         fullName: req.loggedinUser.fullName,
+        imgUrl: req.loggedinUser.imgUrl,
       },
     }
 
